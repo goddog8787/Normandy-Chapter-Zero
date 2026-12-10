@@ -1,0 +1,27 @@
+# Unreal Engine
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+*.VC.db
+*.VC.opendb
+*.sln
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# UE web build output (large, rebuildable)
+Web/Build/
+Web/*.wasm
+Web/*.data
+*.pak
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Keep user models source, ignore huge raw caches
+Assets/UserModels/*.blend1
