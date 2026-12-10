@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Normandy — Chapter Zero | TRIPOTHON S1.5</title>
+<meta name="description" content="Normandy beach landing, Omaha Beach 1944. A 6-8 minute Chapter Zero experience. TRIPOTHON S1.5 GAME JAM.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="title">NORMANDY <span>— Chapter Zero</span></div>
+    <div class="meta">Omaha Beach · 1944 · TRIPOTHON S1.5</div>
+  </header>
+
+  <main id="stage">
+    <div id="game">
+      <!-- UE 5.9 Web build goes in Web/Build/ and is loaded here.
+           Until then this is the responsive shell + loading / fallback UI. -->
+      <div id="loading">
+        <div class="loading-title">OMAHA BEACH</div>
+        <div class="loading-sub">1944.06.06 — 06:30</div>
+        <div class="progress"><div id="progressBar"></div></div>
+        <p id="loadingText">正在載入灘頭…</p>
+        <button id="startBtn" type="button">開始登陸</button>
+        <p class="hint" id="browserHint"></p>
+      </div>
+      <canvas id="gameCanvas" aria-label="Normandy Chapter Zero game canvas"></canvas>
+
+      <!-- Mobile touch controls: shown only on touch devices / small screens -->
+      <div id="touchControls" hidden>
+        <div id="joystick"><div id="stick"></div></div>
+        <div class="touch-buttons">
+          <button type="button" data-action="fire">開火</button>
+          <button type="button" data-action="crouch">匍匐</button>
+          <button type="button" data-action="sprint">衝刺</button>
+        </div>
+      </div>
+    </div>
+
+    <aside id="panel">
+      <h2>目標</h2>
+      <ol id="objectives">
+        <li class="active">到達海堤</li>
+        <li>炸開鐵絲網</li>
+        <li>清掉 MG 碉堡</li>
+      </ol>
+      <div class="stat"><label>壓制</label><div class="bar"><div id="suppressionBar" style="width:0%"></div></div></div>
+      <h2>操作</h2>
+      <dl class="controls">
+        <dt>電腦</dt><dd>WASD 移動 · 滑鼠瞄準 · 左鍵開火 · Shift 衝刺 · C 匍匐 · Q/E 小隊指令</dd>
+        <dt>手機</dt><dd>左搖桿移動 · 右側拖曳瞄準 · 開火 / 匍匐 / 衝刺按鈕</dd>
+      </dl>
+      <p class="note">網頁版為 UE 5.9 WebAssembly + WebGPU。Chrome / Edge on Windows 最佳；Safari / iOS 不支援。</p>
+    </aside>
+  </main>
+
+  <footer>原創作品 · D-Day 歷史場景 · 3–15 分鐘開場體驗 · <a href="https://studio.tripo3d.ai/event/gamejam-2027?tab=rules">TRIPOTHON S1.5 規則</a></footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

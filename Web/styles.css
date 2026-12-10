@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #10151a; color: #e8e2d5; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: #d8b25c; }
+#app { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #2a323a; flex-wrap: wrap; }
+.title { font-weight: 800; letter-spacing: .12em; font-size: 20px; }
+.title span { font-weight: 400; color: #d8b25c; letter-spacing: .02em; }
+.meta { color: #9aa4ad; font-size: 13px; }
+#stage { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; padding: 16px 18px; align-items: start; }
+#game { position: relative; aspect-ratio: 16 / 9; background: #1a2126; border: 1px solid #2a323a; border-radius: 10px; overflow: hidden; }
+#gameCanvas { width: 100%; height: 100%; display: block; background: #20282e; }
+#loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; background: linear-gradient(180deg, #1a2126, #10151a); z-index: 2; }
+.loading-title { font-size: 34px; font-weight: 900; letter-spacing: .18em; }
+.loading-sub { color: #d8b25c; letter-spacing: .2em; }
+.progress { width: min(420px, 80%); height: 8px; background: #2a323a; border-radius: 99px; overflow: hidden; }
+#progressBar { height: 100%; width: 0%; background: #d8b25c; transition: width .3s; }
+#startBtn { padding: 12px 28px; border: 0; border-radius: 99px; background: #d8b25c; color: #141414; font-weight: 800; font-size: 16px; cursor: pointer; }
+.hint { color: #9aa4ad; font-size: 13px; max-width: 520px; }
+#panel { background: #171d22; border: 1px solid #2a323a; border-radius: 10px; padding: 16px; }
+#panel h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .1em; color: #d8b25c; }
+#objectives { margin: 0 0 16px; padding-left: 20px; }
+#objectives li { padding: 4px 0; color: #9aa4ad; }
+#objectives li.active { color: #fff; font-weight: 700; }
+.bar { height: 8px; background: #2a323a; border-radius: 99px; overflow: hidden; }
+#suppressionBar { height: 100%; background: #c0392b; }
+.controls dt { font-weight: 700; margin-top: 8px; }
+.controls dd { margin: 2px 0 0; color: #c7cdd2; font-size: 14px; line-height: 1.5; }
+.note { color: #9aa4ad; font-size: 13px; line-height: 1.5; }
+footer { padding: 12px 18px; color: #7d878f; font-size: 12px; border-top: 1px solid #2a323a; }
+#touchControls { position: absolute; inset: auto 0 0 0; display: flex; justify-content: space-between; align-items: flex-end; padding: 14px; z-index: 3; pointer-events: none; }
+#joystick { width: 112px; height: 112px; border-radius: 50%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); position: relative; pointer-events: auto; }
+#stick { width: 48px; height: 48px; border-radius: 50%; background: rgba(216,178,92,.9); position: absolute; left: 32px; top: 32px; }
+.touch-buttons { display: flex; gap: 10px; pointer-events: auto; }
+.touch-buttons button { width: 64px; height: 64px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.45); color: #fff; font-size: 14px; }
+
+/* Mobile: stack panel below the game, keep game full-width */
+@media (max-width: 860px) {
+  #stage { grid-template-columns: 1fr; padding: 12px; }
+  .title { font-size: 17px; }
+  .loading-title { font-size: 26px; }
+  #game { aspect-ratio: 16 / 10; }
+  #panel { order: 2; }
+}
+@media (max-width: 520px) {
+  #game { aspect-ratio: 4 / 3; }
+  .touch-buttons button { width: 56px; height: 56px; }
+}
