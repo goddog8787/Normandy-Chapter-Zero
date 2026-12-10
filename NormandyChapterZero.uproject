@@ -1,0 +1,26 @@
+{
+  "Category": "",
+  "Description": "TRIPOTHON S1.5 GAME JAM: Chapter Zero - Normandy beach landing, Omaha Beach 1944. UE5.9 Preview 2 web game (Wasm + WebGPU), 3-15 min Action & Adventure.",
+  "EngineAssociation": "5.9",
+  "FileVersion": 3,
+  "Modules": [
+    {
+      "LoadingPhase": "Default",
+      "Name": "NormandyChapterZero",
+      "Type": "Runtime"
+    }
+  ],
+  "Plugins": [
+    {
+      "Enabled": true,
+      "Name": "ModelingToolsEditorMode",
+      "TargetAllowList": [
+        "Editor"
+      ]
+    }
+  ],
+  "TargetPlatforms": [
+    "Windows",
+    "Web"
+  ]
+}
