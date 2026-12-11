@@ -170,10 +170,16 @@
         background:#5c1408; color:#ffd9d0; font-size:12px; padding:8px 10px; white-space:pre-wrap; }
       #loadingNote{ font-size:12px; color:var(--ink-dim); letter-spacing:.1em; margin-top:10px; }
       @media (max-width:560px){
-        #vitals{ width:158px; bottom:auto; top:calc(96px + env(safe-area-inset-top,0px)); }
+        #vitals{ width:158px; bottom:auto; top:calc(104px + env(safe-area-inset-top,0px)); }
         #ammoBox{ bottom:calc(12px + var(--bottom-pad)); }
         #objective .obj-text{ font-size:14px; }
         .controls-grid{ grid-template-columns:1fr; }
+        /* radio lines sit below objective + vitals instead of covering them */
+        #radioMsg{ top:calc(196px + env(safe-area-inset-top,0px)); }
+        .card{ padding:18px 16px calc(16px + var(--bottom-pad)); }
+        .card p{ font-size:13px; }
+        .prologue{ font-size:12.5px; }
+        .bigbtn{ padding:12px 20px; font-size:15px; }
       }
     </style>
   </head>
@@ -252,7 +258,7 @@
         <div class="qsel">畫質 QUALITY
           <button id="qBal" class="sel">流暢 Balanced</button><button id="qHigh">精細 High</button><button id="qShader">光影 Shader ✦</button>
         </div>
-        <div id="shaderNote" style="display:none;margin-top:8px;font-size:12px;line-height:1.55;color:var(--ink-dim)">光影模式（比照 Minecraft BSL / SEUS 光影包）：體積神光 · 水面即時反射與太陽波光 · 泛光 Bloom · 體積雲影 · 濕沙與水窪鏡面反光 · 搖曳草叢 · 分離色調調色。手機或舊裝置建議用「流暢」。</div>
+        <div id="shaderNote" style="display:none;margin-top:8px;font-size:12px;line-height:1.55;color:var(--ink-dim)">光影模式（比照 Minecraft BSL / SEUS 光影包）：體積神光 · 水面即時反射與太陽波光 · 泛光 Bloom · 體積雲影 · 濕沙與水窪鏡面反光 · 搖曳草叢 · 分離色調調色。手機會自動降低曝光與解析度倍率；裝置不支援 HDR 後製時會自動改用直接渲染，避免畫面爆白。</div>
         <div id="loadingNote">LOADING BEACH…</div>
       </div>
     </div>
@@ -309,6 +315,7 @@
     var IS_TOUCH = (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
     var QUALITY = { high:false, mode:'balanced' };   // balanced | high | shader (Minecraft shader-pack style)
     var LOW_GPU = false;   // set in init(): software renderers (SwiftShader/llvmpipe) get a light scene
+    var HALF_FLOAT_OK = true;  // set in init(): can this GPU render into HalfFloat targets (HDR post FX)?
     var sunLight = null;
     var composer = null, bloomPass = null, gradePass = null, skyDome = null, skyShaderObj = null;
     var lightShafts = null, causticsMesh = null;
@@ -323,25 +330,29 @@
       var qS = $('qShader'); if (qS) qS.classList.toggle('sel', isShader);
       var sn = $('shaderNote'); if (sn) sn.style.display = isShader ? 'block' : 'none';
       if (renderer){
-        renderer.setPixelRatio(LOW_GPU ? 1 : Math.min(devicePixelRatio, isShader ? 1.75 : mode === 'high' ? 2 : (IS_TOUCH ? 1.5 : 1.15)));
+        // Touch GPUs: cap pixel ratio lower (heat + fill-rate) and pull exposure
+        // down — phone panels + HDR post FX were blowing the sky/sand to white.
+        var prCap = LOW_GPU ? 1 : IS_TOUCH ? (isShader ? 1.5 : mode === 'high' ? 1.6 : 1.5)
+                                          : (isShader ? 1.75 : mode === 'high' ? 2 : 1.15);
+        renderer.setPixelRatio(Math.min(devicePixelRatio, prCap));
         renderer.shadowMap.type = QUALITY.high ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
         renderer.shadowMap.needsUpdate = true;
-        renderer.toneMappingExposure = isShader ? 1.22 : 1.16;
-        if (composer) composer.setPixelRatio(LOW_GPU ? 1 : Math.min(devicePixelRatio, isShader ? 1.75 : mode === 'high' ? 2 : (IS_TOUCH ? 1.5 : 1.15)));
+        renderer.toneMappingExposure = IS_TOUCH ? (isShader ? 1.05 : 1.02) : (isShader ? 1.22 : 1.16);
+        if (composer) composer.setPixelRatio(Math.min(devicePixelRatio, prCap));
       }
       if (sunLight){
         var sm = isShader ? 2048 : mode === 'high' ? 2048 : 1024;
         sunLight.shadow.mapSize.set(sm, sm);
         sunLight.shadow.radius = isShader ? 6 : 3;
-        sunLight.intensity = isShader ? 1.65 : 1.3;
+        sunLight.intensity = IS_TOUCH ? (isShader ? 1.35 : 1.15) : (isShader ? 1.65 : 1.3);
         if (sunLight.shadow.map){ sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
       }
-      if (bloomPass) bloomPass.strength = isShader ? .5 : .28;
+      if (bloomPass) bloomPass.strength = IS_TOUCH ? (isShader ? .32 : .18) : (isShader ? .5 : .28);
       if (lightShafts) lightShafts.visible = isShader;
       if (causticsMesh) causticsMesh.visible = isShader;
       if (skyShaderObj) skyShaderObj.visible = isShader && !LOW_GPU;
       if (skyDome) skyDome.visible = !skyShaderObj || !skyShaderObj.visible;
-      if (scene) scene.environmentIntensity = isShader ? .5 : .28;
+      if (scene) scene.environmentIntensity = IS_TOUCH ? (isShader ? .35 : .22) : (isShader ? .5 : .28);
     }
     // back-compat alias used by older call sites
     function setQualityHigh(h){ setQuality(h ? 'high' : 'balanced'); }
@@ -1659,7 +1670,12 @@
         }
         if (G.state === 'playing') updateFX(dt, t);
         updatePostFX(t);
-        if (composer && QUALITY.high && !LOW_GPU) composer.render();
+        // On touch devices only Shader mode uses the composer. High/Balanced
+        // render straight to screen: same scene detail, but no HDR post chain
+        // to blow out on phone GPUs (white sky + chromatic horizon fringe).
+        var useComposer = composer && QUALITY.high && !LOW_GPU &&
+                          (!IS_TOUCH || QUALITY.mode === 'shader');
+        if (useComposer) composer.render();
         else renderer.render(scene, camera);
       } catch(err){
         var b = $('errBox'); b.style.display = 'block'; b.textContent = 'Error: ' + err.message;
@@ -1861,7 +1877,15 @@
     function setupComposer(){
       if (LOW_GPU || !THREE.EffectComposer || !THREE.RenderPass || !THREE.UnrealBloomPass || !THREE.ShaderPass) { composer = null; return; }
       try {
-        composer = new THREE.EffectComposer(renderer);
+        // Some Android GPUs cannot render into HalfFloat targets (or filter them
+        // badly): the bloom chain then blows the frame out to white with rainbow
+        // fringes at the horizon. Fall back to an LDR target there, and skip MSAA
+        // render targets on touch (another Mali/Adreno artifact + fill-rate trap).
+        var rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
+          type: HALF_FLOAT_OK ? THREE.HalfFloatType : THREE.UnsignedByteType,
+          samples: IS_TOUCH ? 0 : 4
+        });
+        composer = new THREE.EffectComposer(renderer, rt);
         composer.addPass(new THREE.RenderPass(scene, camera));
         bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .65, .82);
         composer.addPass(bloomPass);
@@ -1900,20 +1924,25 @@
         var dbg = gl.getExtension('WEBGL_debug_renderer_info');
         var rstr = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
         if (/swiftshader|llvmpipe/i.test(String(rstr))) LOW_GPU = true;
-      } catch(e){ LOW_GPU = false; }
+        // HDR post FX needs a colour-renderable HalfFloat target; without the
+        // extension the bloom chain produces a blown-white frame on phones.
+        HALF_FLOAT_OK = !!(gl.getExtension('EXT_color_buffer_float') ||
+                           gl.getExtension('EXT_color_buffer_half_float'));
+      } catch(e){ LOW_GPU = false; HALF_FLOAT_OK = false; }
       renderer.setPixelRatio(LOW_GPU ? 1 : Math.min(devicePixelRatio, QUALITY.high ? 2 : (IS_TOUCH ? 1.5 : 1.15)));
       renderer.setSize(innerWidth, innerHeight);
       renderer.shadowMap.enabled = !LOW_GPU;
       renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.16;
+      renderer.toneMappingExposure = IS_TOUCH ? 1.02 : 1.16;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       $('game').appendChild(renderer.domElement);
       clock = new THREE.Clock();
       buildWorld();
       setupComposer();
       // Default to the shader-pack look on real desktop GPUs; touch devices start
-      // one tier lower for frame rate, software renderers stay on Balanced.
+      // on High (direct render, no HDR post chain — see animate()), software
+      // renderers stay on Balanced.
       if (!LOW_GPU) setQuality(IS_TOUCH ? 'high' : 'shader');
       bindTouch();
       loadSoldier();
